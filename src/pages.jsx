@@ -26,8 +26,8 @@ export function Auth({ step }) {
   const [resent, setResent] = useState(false);
   const handleSubmit = e => {
     e.preventDefault(); const form = new FormData(e.currentTarget);
-    if (step === 'login' || step === 'phone') setIdentity(form.get(fields[0][0]));
-    if (step === 'profile') setProfile({ first: form.get('First Name'), last: form.get('Last Name'), username: form.get('Username') });
+    if (step === 'login' || step === 'phone') setIdentity(String(form.get(fields[0][0]) || '').trim().toLowerCase());
+    if (step === 'profile') setProfile({ first: String(form.get('First Name') || '').trim(), last: String(form.get('Last Name') || '').trim(), username: String(form.get('Username') || '').trim().toLowerCase() });
     go(next);
   };
   return <div className="auth-shell">
@@ -41,7 +41,7 @@ export function Auth({ step }) {
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="auth-kicker">{step === 'login' || step === 'phone' ? 'WELCOME BACK' : `STEP ${step === 'verify' ? '2' : '3'} OF 3`}</div>
         <h1>{title}</h1><p className="auth-sub">{step === 'verify' ? <>Enter the code sent to <b>{identity}</b>.</> : sub}</p>
-        {fields.map(([l, type, ph, pattern]) => <label className="field" key={l}>{l}<input required name={l} type={type} placeholder={ph} pattern={pattern} autoComplete={type === 'email' ? 'email' : type === 'tel' ? 'tel' : step === 'verify' ? 'one-time-code' : 'off'} defaultValue={step === 'profile' ? profile[l === 'First Name' ? 'first' : l === 'Last Name' ? 'last' : 'username'] : undefined}/></label>)}
+        {fields.map(([l, type, ph, pattern]) => <label className="field" key={l}>{l}<input required name={l} type={type} placeholder={ph} pattern={l === 'Username' ? '[a-zA-Z0-9_.\\x2d]{3,30}' : pattern} inputMode={type === 'email' ? 'email' : type === 'tel' ? 'tel' : 'text'} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={type === 'email' ? 'email' : type === 'tel' ? 'tel' : step === 'verify' ? 'one-time-code' : 'off'} defaultValue={step === 'profile' ? profile[l === 'First Name' ? 'first' : l === 'Last Name' ? 'last' : 'username'] : undefined}/></label>)}
         {step === 'verify' && <button className="resend" type="button" onClick={() => setResent(true)}>{resent ? 'A new code is on its way' : 'Resend code'}</button>}
         <button className="primary auth-submit">{cta}<span aria-hidden="true"></span></button>
         {step === 'login' && <Link className="auth-switch" to="/phone">Use mobile number instead <span></span></Link>}{step === 'phone' && <Link className="auth-switch" to="/login">Use email instead <span></span></Link>}
